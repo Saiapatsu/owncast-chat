@@ -349,14 +349,47 @@ function cmdHelp(act, reply, cmd, rest, msg, neat)
 	end
 end
 
+repNames = {
+	"karma",
+	"bit/bits",
+	"zorkmid/zorkmids",
+	"exotic fruit/exotic fruits",
+	"bomb up/bombs up",
+	"`:GEEEEEEEEEEEEEEEEEMS:`",
+}
+
+repDefault = "karma"
+
+function repGetName(pl)
+	local j = #repNames
+	
+	if j <= 1 then
+		return repNames[1] or repDefault
+	end
+	
+	-- Swap to the end to avoid picking same name twice in a row
+	local i = math.random(j - 1)
+	repNames[i], repNames[j] = repNames[j], repNames[i]
+	
+	local v = repNames[j]
+	return pl
+		and v:match("([^/]+)/*$")
+		or v:match("[^/]+")
+		or repDefault
+end
+
+-- Randomize initial pick
+repGetName()
+
 function cmdRepImpl(delta, act, reply, cmd, rest, msg, neat)
 	if not lims(lAll) then return end
 	
 	if act == "help" then
-		local a = delta == 1 and "Add" or "Remove"
-		-- local b = delta == 1 and "to" or "from"
-		local c = delta == 1 and "++" or "--"
-		return ls1call(lHelpSub, reply, string.format("`%s one rep. Usage: foo%s, !%s foo`", a, c, c))
+		if delta == 1 then
+			return ls1call(lHelpSub, reply, "`Add one karma point to a topic. Usage: foo++, !++ foo`")
+		else
+			return ls1call(lHelpSub, reply, "`Remove one karma point from a topic. Usage: foo--, !-- foo`")
+		end
 	elseif act ~= "cmd" then
 		return
 	end
@@ -379,7 +412,8 @@ function cmdRepImpl(delta, act, reply, cmd, rest, msg, neat)
 	str = str:gsub(":[^: ]+:", "`%1`") -- Escape emotes
 	
 	if value then
-		return ls1call(lRep, reply, string.format("`'%s' now has %d rep.`", str, value))
+		local name = repGetName(value ~= 1)
+		return ls1call(lRep, reply, string.format("`'%s' now has %d %s.`", str, value, name))
 	end
 end
 
