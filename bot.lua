@@ -350,17 +350,49 @@ function cmdHelp(act, reply, cmd, rest, msg, neat)
 end
 
 repNames = {
-	"karma",
-	"bit/bits",
-	"zorkmid/zorkmids",
-	"exotic fruit/exotic fruits",
-	"bomb up/bombs up",
-	"`:GEEEEEEEEEEEEEEEEEMS:`",
+	-- "karma",
+	-- "bit/bits",
+	-- "zorkmid/zorkmids",
+	-- "exotic fruit/exotic fruits",
+	-- "bomb up/bombs up",
+	-- "`:GEEEEEEEEEEEEEEEEEMS:`",
+	
+	-- Ripped directly from a message
+	"mango/mangoes",
+	"mangosteen/mangosteens",
+	"lychee/lychees",
+	"caimito/caimitos",
+	"abiu/abius",
+	"achachairú/achachairús",
+	"wax jambu/wax jambus",
+	"malay apple/malay apples",
+	"jackfruit",
+	"surinam cherry/surinam cherries",
+	"bilimbi/bilimbis",
+	"marula/marulas",
+	"ice cream bean/ice cream beans",
+	"mountain soursop/mountain soursops",
+	"soursop/soursops",
+	"madroño/madroños", -- "madruno/madrunos",
+	"miracle fruit",
+	"finger lime/finger limes",
+	"canistel/canistels",
+	"mammee apple/mammee apples",
+	"white sapote/white sapotes",
+	"durian/durians",
 }
 
 repDefault = "karma"
 
-function repGetName(pl)
+--[[
+do
+	-- Ensure it's possible to pick any element first, not just all but last
+	local j = #repNames
+	local i = math.random(j)
+	repNames[j], repNames[i] = repNames[i], repNames[j]
+end
+
+function repGetName(str, pl)
 	local j = #repNames
 	
 	if j <= 1 then
@@ -377,9 +409,25 @@ function repGetName(pl)
 		or v:match("[^/]+")
 		or repDefault
 end
+]]
 
--- Randomize initial pick
-repGetName()
+-- https://stackoverflow.com/a/2351171
+-- Modest hash function
+function repGetName(str, pl)
+	local hash = 0
+	for i = 1, #str do
+		-- Lol watch this overflow anyway. Zero damns given, I just
+		-- want string->number
+		hash = bit.band(37 * hash + string.byte(str, i), 0xffffffff)
+	end
+	
+	local v = repNames[(hash % #repNames) + 1]
+	
+	return pl
+		and v:match("([^/]+)/*$")
+		or v:match("[^/]+")
+		or repDefault
+end
 
 function cmdRepImpl(delta, act, reply, cmd, rest, msg, neat)
 	if not lims(lAll) then return end
@@ -412,7 +460,7 @@ function cmdRepImpl(delta, act, reply, cmd, rest, msg, neat)
 	str = str:gsub(":[^: ]+:", "`%1`") -- Escape emotes
 	
 	if value then
-		local name = repGetName(value ~= 1)
+		local name = repGetName(str, value ~= 1)
 		return ls1call(lRep, reply, string.format("`'%s' now has %d %s.`", str, value, name))
 	end
 end
