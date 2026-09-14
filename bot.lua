@@ -318,6 +318,8 @@ function cmdRecall(act, reply, cmd, rest, msg, neat)
 		local t = ecTime[cmd]
 		local ago = t and reltime(os.time() - t) or "?"
 		
+		str = str:gsub(":[^: ]+:", "`%1`") -- Escape emotes
+		
 		ls1call(lRecall, reply, string.format("`%s [%s]`", str, ago))
 	end
 end
@@ -373,6 +375,8 @@ function cmdRepImpl(delta, act, reply, cmd, rest, msg, neat)
 	
 	-- Naively case-fold before adjusting rep
 	local value = repMod(str:lower(), delta)
+	
+	str = str:gsub(":[^: ]+:", "`%1`") -- Escape emotes
 	
 	if value then
 		return ls1call(lRep, reply, string.format("`'%s' now has %d rep.`", str, value))
