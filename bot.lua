@@ -371,7 +371,7 @@ repNames = {
 	"bilimbi/bilimbis",
 	"marula/marulas",
 	"ice cream bean/ice cream beans",
-	"mountain soursop/mountain soursops",
+	"cherimoya/cherimoyas", -- "mountain soursop/mountain soursops",
 	"soursop/soursops",
 	"madroño/madroños", -- "madruno/madrunos",
 	"miracle fruit",
