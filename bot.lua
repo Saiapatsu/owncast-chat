@@ -526,8 +526,6 @@ function repGetName(str, pl)
 end
 
 function cmdRepImpl(delta, act, reply, cmd, rest, msg, neat)
-	if not lims(lAll) then return end
-	
 	if act == "help" then
 		if delta == 1 then
 			return ls1call(lHelpSub, reply, "`Add one karma point to a topic. Usage: foo++, !++ foo`")
@@ -562,10 +560,12 @@ function cmdRepImpl(delta, act, reply, cmd, rest, msg, neat)
 end
 
 function cmdRepAdd(...)
+	if not lims(lAll) then return end
 	cmdRepImpl(1, ...)
 end
 
 function cmdRepRem(...)
+	if not lims(lAll) then return end
 	cmdRepImpl(-1, ...)
 end
 
