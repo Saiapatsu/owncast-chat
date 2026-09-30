@@ -246,11 +246,11 @@ end -- snippet 99FC610C994C1235081EB788912EDBAF 20260301181419
 --------------------------------------------------------------------------------
 
 lAll = limiter(20, 30) -- Rate limit for running any known command
-local lEcho = limiter(2, 6)
+local lEcho = limiter(3, 12)
 local lRecall = limiter(2, 4)
 local lRep = limiter(5, 15)
 local lHelpMain = limiter(1, 8)
-local lHelpSub = limiter(3, 8)
+local lHelpSub = limiter(3, 12)
 
 -- Do nothing, but prevent overwriting with an echo
 function cmdNothing(act)
