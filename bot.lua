@@ -36,10 +36,18 @@ end
 -- To be able to know which one of the limits failed, it should be:
 -- Try all vararg rate limits, return failing check, else bump all and nil
 
--- Call function if lReply and another rate limit pass
 local lReply = limiter(5, 15) -- Replying
+
+-- Call function if lReply and another rate limit pass
 function ls1call(check, fn, ...)
 	if lims(check, lReply) then
+		return true, fn(...)
+	end
+	return false
+end
+
+function ls0call(fn, ...)
+	if lims(lReply) then
 		return true, fn(...)
 	end
 	return false
@@ -250,6 +258,7 @@ local lEcho = limiter(3, 12)
 local lRecall = limiter(2, 4)
 local lRep = limiter(5, 15)
 local lCoin = limiter(10, 5)
+local lYijing = limiter(1, 12)
 local lHelpMain = limiter(1, 8)
 local lHelpSub = limiter(3, 12)
 
@@ -359,10 +368,80 @@ function cmdCoin(act, reply, cmd, rest, msg, neat)
 		return
 	end
 	
+	if not lims(lCoin) then return end
+	
+	-- TODO flip n coins if there is one argument and it's a number or pick from words if more than one
+	
 	if math.random() < 0.5 then
-		return ls1call(lCoin, reply, '`heads`')
+		return reply('`heads`')
 	else
-		return ls1call(lCoin, reply, '`tails`')
+		return reply('`tails`')
+	end
+end
+
+function cmdYijing(act, reply, cmd, rest, msg, neat)
+	if not lims(lAll) then return end
+	
+	if act == "help" then
+		return ls1call(lHelpSub, reply, "`I Ching oracle consultation based on `https://www.eclecticenergies.com/iching/virtualcoins`. RNG is pseudorandom, not CSPRNG or cosmic radiation.`")
+	elseif act ~= "cmd" then
+		return
+	end
+	
+	if not lims(lYijing) then
+		return ls0call(reply, "Not yet, sorry.")
+	end
+	
+	-- Roll 3 random numbers and extract 6 bits from each for a total of 36 coin flips
+	-- Unsure if this is a good idea vs 1 random() per flip or just random()*2^36
+	local r1 = math.random(64)
+	local r2 = math.random(64)
+	local r3 = math.random(64)
+	
+	-- Hex (changed) judgement, line (unchanged) judgement, change count
+	local hxnumber = 0
+	local linumber = 0
+	local changes = 0
+	local rolls = {}
+	
+	-- [1..8] -> amount of heads (bitwise popcount)
+	local POPCOUNT = {0, 1, 1, 2, 1, 2, 2, 3}
+	local ROLLS = {
+		"TTT", "TTH", "THT", "THH",
+		"HTT", "HTH", "HHT", "HHH",
+	}
+	
+	-- [0..n..7]
+	-- TODO TODO TODO TODO TODO verify that heads tails are correct and consistent
+	-- TODO yarrow-stalk accurate https://en.wikibooks.org/wiki/I_Ching/Modified_3-coin_Method
+	local function assess(n)
+		n = n + 1
+		table.insert(rolls, ROLLS[n])
+		-- true = yang, false = yin
+		-- changed, yang yang yin yin
+		hxnumber = hxnumber + hxnumber + (POPCOUNT[n] < 2 and 1 or 0)
+		-- unchanged, yin yang yin yang
+		linumber = linumber + linumber + ((POPCOUNT[n] % 2 == 0) and 1 or 0)
+		-- changing: 0b000 or 0b111 or just the above two not matching
+		changes = changes + (n == 1 or n == 8) and 1 or 0
+		-- TODO eclecticenergies counts changed lines but
+		-- https://en.wikibooks.org/wiki/I_Ching details a rule for choosing
+		-- one changed line that matters, something ain't right, implement
+		-- what's actually in the book
+	end
+	
+	assess(r1 % 8) assess(math.floor(r1 / 8))
+	assess(r2 % 8) assess(math.floor(r2 / 8))
+	assess(r3 % 8) assess(math.floor(r3 / 8))
+	
+	-- TODO draw the rest of the fucking owl
+	-- A red anon says:
+	-- https://carl-jung.net/iching.html
+	
+	if math.random() < 0.5 then
+		return reply('`heads`')
+	else
+		return reply('`tails`')
 	end
 end
 
