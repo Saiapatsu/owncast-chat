@@ -249,6 +249,7 @@ lAll = limiter(20, 30) -- Rate limit for running any known command
 local lEcho = limiter(3, 12)
 local lRecall = limiter(2, 4)
 local lRep = limiter(5, 15)
+local lCoin = limiter(10, 5)
 local lHelpMain = limiter(1, 8)
 local lHelpSub = limiter(3, 12)
 
@@ -340,12 +341,28 @@ function cmdHelp(act, reply, cmd, rest, msg, neat)
 			and (" !" .. table.concat(ecList, " !"))
 			or ""
 		
-		return ls1call(lHelpMain, reply, string.format("`.!help !echo !++ !--%s`", echoes))
+		return ls1call(lHelpMain, reply, string.format("`.!help !echo !coin !++ !--%s`", echoes))
 	end
 	
 	local fn = ecCmd[name]
 	if fn then
 		fn("help", reply, name, rest, msg, neat)
+	end
+end
+
+function cmdCoin(act, reply, cmd, rest, msg, neat)
+	if not lims(lAll) then return end
+	
+	if act == "help" then
+		return ls1call(lHelpSub, reply, "`Responds with heads or tails. RNG is not cryptographically secure.`")
+	elseif act ~= "cmd" then
+		return
+	end
+	
+	if math.random() < 0.5 then
+		return ls1call(lCoin, reply, '`heads`')
+	else
+		return ls1call(lCoin, reply, '`tails`')
 	end
 end
 
@@ -515,6 +532,7 @@ ecCmd.help = cmdHelp
 ecCmd.echo = cmdEcho
 ecCmd["++"] = cmdRepAdd
 ecCmd["--"] = cmdRepRem
+ecCmd.coin = cmdCoin
 
 ecLoad()
 repLoad()
