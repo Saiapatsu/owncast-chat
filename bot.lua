@@ -1,3 +1,7 @@
+-- 20260816020343 TODO give each command an "echo" action that allows
+-- handling attempts to !echo overwrite a command
+-- (with echo commands themselves reacting by overwriting themselves)
+
 
 onChat = nil
 
@@ -270,10 +274,7 @@ function cmdEcho(act, reply, cmd, rest, msg, neat)
 	if not lims(lAll) then return end
 	
 	if act == "help" then
-		local echoes = ecList[1]
-			and ("Echoes: !" .. table.concat(ecList, ", !") .. ".")
-			or "No echoes available."
-		return ls1call(lHelpSub, reply, string.format("`Use !echo <cmd> <text> to add or modify a command, !echo <cmd> to clear, !<cmd> <text> to modify.\n%s`", echoes))
+		return ls1call(lHelpSub, reply, "`Simple user-created bot commands. They are listed last in !help and ordered by modification date.\n!echo <cmd> <text> — add or modify command\n!<cmd> <text> — modify command\n!echo <cmd> — remove command`")
 	elseif act ~= "cmd" then
 		return
 	end
@@ -284,7 +285,7 @@ function cmdEcho(act, reply, cmd, rest, msg, neat)
 	end
 	
 	if not ecCanSet(name) then
-		return ls1call(lEcho, reply, "`That's already a command.`")
+		return ls1call(lEcho, reply, "`That's already a non-echo command.`")
 	end
 	
 	local new = neat:match("[^\t\r\n]+", rest)
@@ -298,7 +299,7 @@ function cmdEcho(act, reply, cmd, rest, msg, neat)
 	else
 		if ecMap[name] then
 			ecSet(name, nil, t, msg and msg.id)
-			ls1call(lEcho, reply, string.format("`Cleared echo !%s.`", name))
+			ls1call(lEcho, reply, string.format("`Removed echo !%s.`", name))
 		else
 			ls1call(lEcho, reply, "`Nothing happens.`")
 		end
@@ -389,7 +390,7 @@ function cmdYijing(act, reply, cmd, rest, msg, neat)
 	end
 	
 	if not lims(lYijing) then
-		return ls0call(reply, "Not yet, sorry.")
+		return ls0call(reply, "`It's too early for another divination.`")
 	end
 	
 	-- Roll 3 random numbers and extract 6 bits from each for a total of 36 coin flips
@@ -528,9 +529,9 @@ end
 function cmdRepImpl(delta, act, reply, cmd, rest, msg, neat)
 	if act == "help" then
 		if delta == 1 then
-			return ls1call(lHelpSub, reply, "`Add one karma point to a topic. Usage: foo++, !++ foo`")
+			return ls1call(lHelpSub, reply, "`Add one karma point to a topic. Usage: <text>++, !++ <text>`")
 		else
-			return ls1call(lHelpSub, reply, "`Remove one karma point from a topic. Usage: foo--, !-- foo`")
+			return ls1call(lHelpSub, reply, "`Remove one karma point from a topic. Usage: <text>--, !-- <text>`")
 		end
 	elseif act ~= "cmd" then
 		return
