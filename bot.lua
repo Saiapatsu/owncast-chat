@@ -274,7 +274,7 @@ function cmdEcho(act, reply, cmd, rest, msg, neat)
 	if not lims(lAll) then return end
 	
 	if act == "help" then
-		return ls1call(lHelpSub, reply, "`Simple user-created bot commands. They are listed last in !help and ordered by modification date.\n!echo <cmd> <text> — add or modify command\n!<cmd> <text> — modify command\n!echo <cmd> — remove command`")
+		return ls1call(lHelpSub, reply, "`Simple user-created bot commands. They are listed last in !help and ordered by modification date.`<br>`!echo <cmd> <text> — add or modify command`<br>`!<cmd> <text> — modify command`<br>`!echo <cmd> — remove command`")
 	elseif act ~= "cmd" then
 		return
 	end
