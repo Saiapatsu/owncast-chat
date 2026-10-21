@@ -450,13 +450,24 @@ end
 
 resock()
 
-function say(str)
+escapesSayMatch = "[\n<>]"
+escapesSay = {
+	["\n"] = "<br>",
+	["<"] = "&lt;",
+	[">"] = "&gt;",
+}
+
+function rawsay(str)
 	if not str:match("[^ ]") then return end
 	local payload = string.format('{"type":"CHAT","body":%s}\n', json.stringify(tostring(str)))
 	if #payload > maxSocketPayloadSize then
 		print(string.format("%sPayload is over %s byte limit%s", c.g, maxSocketPayloadSize, c.r))
 	end
 	sock:write(payload)
+end
+
+function say(str)
+	return rawsay(str:gsub(escapesSayMatch, escapesSay))
 end
 
 function changeColor(id)
