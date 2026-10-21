@@ -450,13 +450,6 @@ end
 
 resock()
 
-escapesSayMatch = "[\n<>]"
-escapesSay = {
-	["\n"] = "<br>",
-	["<"] = "&lt;",
-	[">"] = "&gt;",
-}
-
 function rawsay(str)
 	if not str:match("[^ ]") then return end
 	local payload = string.format('{"type":"CHAT","body":%s}\n', json.stringify(tostring(str)))
@@ -467,7 +460,27 @@ function rawsay(str)
 end
 
 function say(str)
-	return rawsay(str:gsub(escapesSayMatch, escapesSay))
+	str = str:gsub("^>", "&gt;")
+	local tick = false
+	str = str:gsub("([^`]*)(`*)", function(s, ticks)
+		-- For each backtick-separated span, replace newlines with <br> and, if
+		-- within backticks, escape out of the backticks
+		-- If newline happens to follow a backslash, escape backslashes
+		if tick then
+			s = s:gsub("(\\*)\n", "%1%1`<br>`")
+		else
+			s = s:gsub("(\\*)\n", "%1%1<br>")
+		end
+		-- If span ends with backslashes, they may or may not be there to escape
+		-- a backtick
+		local nslashes = #s:match("\\*$")
+		if nslashes % 2 == 0 then
+			tick = not tick
+		end
+		return s .. ticks
+	end)
+	-- return str
+	return rawsay(str)
 end
 
 function changeColor(id)
