@@ -616,3 +616,11 @@ ecCmd.coin = cmdCoin
 
 ecLoad()
 repLoad()
+
+function tempbotsay(str, x)
+	if type(x) == "table" and x.neat and type(onChat) == "function" then
+		xpcall(onChat, squawk, x.neat, x, say)
+	end
+end
+
+evSet(evLine, "botsay", 1, function(...) tempbotsay(...) end)
