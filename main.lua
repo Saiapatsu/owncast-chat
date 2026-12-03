@@ -93,6 +93,10 @@ function rsock()
 	return mload("./sock.lua")
 end
 
+function rwatchdog()
+	return mload("./watchdog.lua")
+end
+
 function setup()
 	return mload("./setup.lua")
 end
@@ -100,28 +104,6 @@ end
 function squawk(e, ...)
 	return print(debug.traceback(e, 2), ...)
 end
-
-function watchdog(str, x)
-	if type(x) ~= "table" then
-		-- Non-table found, might be a websocat disconnection message, recover
-		xpcall(resock, squawk)
-		timer.setTimeout(1000, function()
-			xpcall(ping, squawk)
-			xpcall(resock, squawk)
-			xpcall(ping, squawk)
-		end)
-	elseif x.type == "META" then
-		-- Bouncer disconnected
-		timer.setTimeout(1000, function()
-			xpcall(resock, squawk)
-			xpcall(reopen, squawk)
-		end)
-	end
-end
-
-evSet(evLine, "view", 0, function(...) line2(...) end)
-
-evSet(evLine, "watchdog", 0, function(...) watchdog(...) end)
 
 xpcall(rview, squawk)
 xpcall(rread, squawk)
@@ -132,13 +114,7 @@ xpcall(reopen, squawk)
 xpcall(resock, squawk)
 xpcall(readtimerOpen, squawk)
 
--- Meant to detect a broken pipe
-function ping()
-	local payload = '{"type":"PING"}\n'
-	rawsend(payload)
-end
-
-pingtimer = timer.setInterval(300000, ping)
+xpcall(rwatchdog, squawk)
 
 --------------------------------------------------------------------------------
 

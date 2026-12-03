@@ -275,3 +275,5 @@ function line2(str, ...)
 	lastMsg = ...
 	xpcall(line, handleError, str, ...)
 end
+
+evSet(evLine, "view", 0, function(...) line2(...) end)
