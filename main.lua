@@ -35,6 +35,7 @@ end -- snippet 80CD4129F5C2AED63979D9B95120D397 20260301220512
 -- [string] = function
 -- function = priority
 
+-- table.remove (not swap-remove) fn from tbl assuming there's 0 or 1 of it
 local function rem(tbl, fn)
 	for i,v in ipairs(tbl) do
 		if v == fn then
@@ -47,29 +48,27 @@ end
 function evSet(ev, k, priority, fn)
 	if priority then
 		-- Adding or updating
+		-- Remove previous handler
 		if ev[k] then
-			-- Remove previous function so it doesn't stay in limbo forever
 			rem(ev, ev[k])
 			ev[ev[k]] = nil
-		else
-			table.insert(ev, fn)
 		end
 		ev[k] = fn
 		ev[fn] = priority
+		table.insert(ev, fn)
 		table.sort(ev, function(a, b)
 			return ev[a] < ev[b]
 		end)
-	elseif ev[fn] then
+	elseif ev[k] then
 		-- Removing and can be removed
+		rem(ev, ev[k])
 		ev[ev[k]] = nil
 		ev[k] = nil
-		rem(ev, fn)
-		-- Else nothing to remove
 	end
+	-- Else nothing to remove
 end
 
 function evFire(ev, ...)
-	-- Skip past the array part (big assumption)
 	for i,fn in ipairs(ev) do
 		fn(...)
 	end
