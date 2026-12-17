@@ -28,9 +28,14 @@ end
 
 evSet(evLine, "watchdog", 0, function(...) watchdog(...) end)
 
-if not pingtimer then
-	pingtimer = timer.setInterval(300000, function() ping() end)
+if pingtimer then
+	timer.clearInterval(pingtimer)
 end
+
+pingtimer = timer.setInterval(300000, function()
+	resock()
+	ping()
+end)
 
 -- If ping() is doomed to fail, find out now instead of 5 min later
 ping()
