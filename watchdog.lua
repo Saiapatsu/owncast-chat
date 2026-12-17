@@ -33,8 +33,8 @@ if pingtimer then
 end
 
 pingtimer = timer.setInterval(300000, function()
-	resock()
-	ping()
+	xpcall(resock, squawk)
+	xpcall(ping, squawk)
 end)
 
 -- If ping() is doomed to fail, find out now instead of 5 min later
